@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import '../services/location_service.dart';
+import '../widgets/company_app_bar.dart';
 
 class LocationMapScreen extends StatefulWidget {
   const LocationMapScreen({super.key});
@@ -35,7 +36,6 @@ class _LocationMapScreenState extends State<LocationMapScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      // Fallback to default coordinates if permission denied or GPS disabled
       setState(() {
         _currentPosition = Position(
           latitude: 28.6139,
@@ -61,9 +61,9 @@ class _LocationMapScreenState extends State<LocationMapScreen> {
     final lng = _currentPosition?.longitude ?? 77.2090;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Device Location & Map'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      appBar: buildCompanyAppBar(
+        context,
+        title: 'Location & Map',
         actions: [
           IconButton(
             icon: const Icon(Icons.my_location),

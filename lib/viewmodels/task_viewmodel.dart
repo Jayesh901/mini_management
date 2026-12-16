@@ -44,6 +44,20 @@ class TaskViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> updateTaskTodo(int id, String newTodo) async {
+    try {
+      final index = _tasks.indexWhere((t) => t.id == id);
+      if (index != -1) {
+        _tasks[index] = _tasks[index].copyWith(todo: newTodo);
+        await ApiService.updateTaskStatus(id, _tasks[index].completed);
+        notifyListeners();
+      }
+    } catch (e) {
+      _errorMessage = e.toString().replaceAll('Exception: ', '');
+      notifyListeners();
+    }
+  }
+
   Future<void> updateTaskStatus(int id, bool completed) async {
     try {
       final updated = await ApiService.updateTaskStatus(id, completed);

@@ -20,18 +20,10 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. Check if user was registered locally in this app session/device
+      // 1. Check if user was registered locally
       final isLocalValid = await AuthService.validateLocalLogin(username, password);
       if (isLocalValid) {
-        _currentUser = UserModel(
-          id: 999,
-          firstName: username,
-          lastName: '',
-          email: '$username@example.com',
-          phone: '+1-555-0199',
-          image: 'https://via.placeholder.com/150',
-          username: username,
-        );
+        _currentUser = await AuthService.getLocalUser(username);
         final token = 'local_mock_token_$username';
         await AuthService.saveTokens(accessToken: token, refreshToken: token);
         _isLoggedIn = true;
@@ -69,13 +61,15 @@ class AuthViewModel extends ChangeNotifier {
     required String email,
     required String username,
     required String password,
+    required String phone,
+    required String gender,
   }) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final newUser = await ApiService.registerUser(
+      await ApiService.registerUser(
         firstName: firstName,
         lastName: lastName,
         email: email,
@@ -83,14 +77,14 @@ class AuthViewModel extends ChangeNotifier {
         password: password,
       );
 
-      // Save credentials locally so user can log back in later
-      await AuthService.saveRegisteredUser(username, password);
+      // Save credentials locally so user can log in later with phone and gender
+      await AuthService.saveRegisteredUser(
+        username: username,
+        password: password,
+        phone: phone,
+        gender: gender,
+      );
 
-      _currentUser = newUser;
-      final token = 'local_mock_token_$username';
-      await AuthService.saveTokens(accessToken: token, refreshToken: token);
-
-      _isLoggedIn = true;
       _isLoading = false;
       notifyListeners();
       return true;
@@ -102,7 +96,6 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
-  // Check auth on app startup
   Future<void> checkAuth() async {
     _isLoggedIn = await AuthService.isLoggedIn();
     if (_isLoggedIn) {
@@ -111,15 +104,7 @@ class AuthViewModel extends ChangeNotifier {
         if (token != null) {
           if (token.startsWith('local_mock_token_')) {
             final username = token.replaceFirst('local_mock_token_', '');
-            _currentUser = UserModel(
-              id: 999,
-              firstName: username,
-              lastName: '',
-              email: '$username@example.com',
-              phone: '+1-555-0199',
-              image: 'https://via.placeholder.com/150',
-              username: username,
-            );
+            _currentUser = await AuthService.getLocalUser(username);
           } else {
             _currentUser = await ApiService.getMe(token);
           }

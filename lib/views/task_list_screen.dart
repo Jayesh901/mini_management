@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../viewmodels/task_viewmodel.dart';
 import '../models/task_model.dart';
+import '../widgets/company_app_bar.dart';
 import 'task_dialog.dart';
 
 class TaskListScreen extends StatefulWidget {
@@ -37,10 +38,20 @@ class _TaskListScreenState extends State<TaskListScreen> with SingleTickerProvid
           onSave: (todo) {
             if (task == null) {
               _viewModel.addTask(todo, 1);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Task added successfully!'),
+                  backgroundColor: Colors.green,
+                ),
+              );
             } else {
-              _viewModel.updateTaskStatus(task.id, task.completed);
-              task.todo = todo;
-              setState(() {});
+              _viewModel.updateTaskTodo(task.id, todo);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Task updated successfully!'),
+                  backgroundColor: Colors.blue,
+                ),
+              );
             }
           },
         );
@@ -48,12 +59,76 @@ class _TaskListScreenState extends State<TaskListScreen> with SingleTickerProvid
     );
   }
 
+  void _confirmCompleteTask(TaskModel task, bool completed) {
+    if (completed) {
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Complete Task'),
+          content: Text('Are you sure you want to complete "${task.todo}"?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+              onPressed: () {
+                Navigator.pop(ctx);
+                _viewModel.updateTaskStatus(task.id, true);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Task completed successfully! Added to Completed tab.'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              },
+              child: const Text('Confirm'),
+            ),
+          ],
+        ),
+      );
+    } else {
+      _viewModel.updateTaskStatus(task.id, false);
+    }
+  }
+
+  void _confirmDeleteTask(TaskModel task) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete Task'),
+        content: Text('Are you sure you want to delete "${task.todo}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            onPressed: () {
+              Navigator.pop(ctx);
+              _viewModel.deleteTask(task.id);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Task deleted successfully!'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tasks'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      appBar: buildCompanyAppBar(
+        context,
+        title: 'Tasks',
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
@@ -132,7 +207,7 @@ class _TaskListScreenState extends State<TaskListScreen> with SingleTickerProvid
                 value: task.completed,
                 onChanged: (val) {
                   if (val != null) {
-                    _viewModel.updateTaskStatus(task.id, val);
+                    _confirmCompleteTask(task, val);
                   }
                 },
               ),
@@ -140,7 +215,9 @@ class _TaskListScreenState extends State<TaskListScreen> with SingleTickerProvid
                 task.todo,
                 style: TextStyle(
                   decoration: task.completed ? TextDecoration.lineThrough : null,
-                  color: task.completed ? Colors.grey : Colors.black,
+                  color: task.completed
+                      ? Colors.grey
+                      : Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -153,7 +230,7 @@ class _TaskListScreenState extends State<TaskListScreen> with SingleTickerProvid
                   ),
                   IconButton(
                     icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                    onPressed: () => _viewModel.deleteTask(task.id),
+                    onPressed: () => _confirmDeleteTask(task),
                   ),
                 ],
               ),

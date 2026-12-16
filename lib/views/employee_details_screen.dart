@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';
+import '../widgets/company_app_bar.dart';
 
 class EmployeeDetailsScreen extends StatelessWidget {
   final UserModel user;
@@ -8,10 +9,12 @@ class EmployeeDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFemale = user.gender.toLowerCase() == 'female';
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(user.fullName),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      appBar: buildCompanyAppBar(
+        context,
+        title: user.fullName,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -21,6 +24,10 @@ class EmployeeDetailsScreen extends StatelessWidget {
               child: CircleAvatar(
                 radius: 60,
                 backgroundImage: NetworkImage(user.image),
+                onBackgroundImageError: (_, _) {},
+                child: user.image.isEmpty
+                    ? Icon(isFemale ? Icons.woman : Icons.man, size: 50, color: Colors.white)
+                    : null,
               ),
             ),
             const SizedBox(height: 16),
@@ -30,7 +37,7 @@ class EmployeeDetailsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '@${user.username}',
+              '@${user.username} • Gender: ${user.gender.toUpperCase()}',
               style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 24),
@@ -44,19 +51,19 @@ class EmployeeDetailsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.email_outlined, color: Colors.deepPurple),
+                      leading: const Icon(Icons.email_outlined, color: Color(0xFF6750A4)),
                       title: const Text('Email'),
                       subtitle: Text(user.email),
                     ),
                     const Divider(),
                     ListTile(
-                      leading: const Icon(Icons.phone_outlined, color: Colors.deepPurple),
-                      title: const Text('Phone'),
+                      leading: const Icon(Icons.phone_outlined, color: Color(0xFF6750A4)),
+                      title: const Text('Contact / Phone'),
                       subtitle: Text(user.phone),
                     ),
                     const Divider(),
                     ListTile(
-                      leading: const Icon(Icons.business_outlined, color: Colors.deepPurple),
+                      leading: const Icon(Icons.business_outlined, color: Color(0xFF6750A4)),
                       title: const Text('Department'),
                       subtitle: Text(user.department),
                     ),

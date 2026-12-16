@@ -7,6 +7,7 @@ class UserModel {
   final String image;
   final String username;
   final String department;
+  final String gender;
 
   UserModel({
     required this.id,
@@ -17,20 +18,29 @@ class UserModel {
     required this.image,
     required this.username,
     this.department = 'Engineering',
+    this.gender = 'male',
   });
 
   String get fullName => '$firstName $lastName';
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    final gender = json['gender'] ?? 'male';
+    final defaultImage = gender.toLowerCase() == 'female'
+        ? 'https://avatar.iran.liara.run/public/girl'
+        : 'https://avatar.iran.liara.run/public/boy';
+
     return UserModel(
       id: json['id'] ?? 0,
       firstName: json['firstName'] ?? '',
       lastName: json['lastName'] ?? '',
       email: json['email'] ?? '',
       phone: json['phone'] ?? '',
-      image: json['image'] ?? 'https://via.placeholder.com/150',
+      image: (json['image'] == null || json['image'].toString().isEmpty)
+          ? defaultImage
+          : json['image'],
       username: json['username'] ?? '',
       department: json['company']?['department'] ?? 'Engineering',
+      gender: gender,
     );
   }
 
@@ -44,6 +54,7 @@ class UserModel {
       'image': image,
       'username': username,
       'department': department,
+      'gender': gender,
     };
   }
 }

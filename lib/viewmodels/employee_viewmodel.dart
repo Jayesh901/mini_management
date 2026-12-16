@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 
 class EmployeeViewModel extends ChangeNotifier {
   List<UserModel> _users = [];
@@ -18,7 +19,9 @@ class EmployeeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _users = await ApiService.fetchUsers();
+      final apiUsers = await ApiService.fetchUsers();
+      final localUsers = await AuthService.getRegisteredUsersAsModels();
+      _users = [...localUsers, ...apiUsers];
       _filteredUsers = _users;
       _isLoading = false;
       notifyListeners();
